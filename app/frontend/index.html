@@ -1,0 +1,1518 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fruti Sys</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root {
+    --earth: #2C1A0E;
+    --soil: #4A2E1A;
+    --bark: #7A4E2D;
+    --clay: #B8764A;
+    --sand: #E8C99A;
+    --mist: #F5EFE6;
+    --cream: #FDFAF5;
+    --leaf: #3D6B3A;
+    --leaf-light: #5A9456;
+    --leaf-pale: #C8E6C0;
+    --sky: #4A7FA5;
+    --sky-pale: #C8DFF0;
+    --amber: #C97B1A;
+    --amber-pale: #F5E0B0;
+    --danger: #A83230;
+    --danger-pale: #F5D0CF;
+    --text-main: #1C1208;
+    --text-muted: #6B5540;
+    --text-light: #9B8070;
+    --border: #DDD0C0;
+    --shadow: 0 2px 12px rgba(44,26,14,0.08);
+    --shadow-lg: 0 8px 32px rgba(44,26,14,0.14);
+    --radius: 10px;
+    --radius-lg: 16px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--text-main);
+    min-height: 100vh;
+    display: flex;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    width: 220px;
+    min-height: 100vh;
+    background: var(--earth);
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    left: 0; top: 0; bottom: 0;
+    z-index: 100;
+  }
+
+  .sidebar-logo {
+    padding: 24px 20px 20px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+
+  .sidebar-logo .logo-icon {
+    width: 36px; height: 36px;
+    background: var(--leaf);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; margin-bottom: 10px;
+  }
+
+  .sidebar-logo h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--cream);
+    letter-spacing: 0.04em;
+  }
+
+  .sidebar-logo p {
+    font-size: 11px;
+    color: rgba(245,239,230,0.45);
+    margin-top: 2px;
+  }
+
+  .sidebar-nav {
+    flex: 1;
+    padding: 16px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .nav-section-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(245,239,230,0.3);
+    padding: 12px 8px 6px;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+    color: rgba(245,239,230,0.6);
+    font-size: 13.5px;
+    font-weight: 400;
+    user-select: none;
+    border: none;
+    background: none;
+    width: 100%;
+    text-align: left;
+  }
+
+  .nav-item:hover { background: rgba(255,255,255,0.06); color: var(--cream); }
+  .nav-item.active { background: rgba(61,107,58,0.35); color: var(--cream); font-weight: 500; }
+  .nav-item.active .nav-dot { background: var(--leaf-light); }
+
+  .nav-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: rgba(245,239,230,0.2);
+    flex-shrink: 0;
+    transition: background 0.15s;
+  }
+
+  .sidebar-footer {
+    padding: 16px 20px;
+    border-top: 1px solid rgba(255,255,255,0.08);
+    font-size: 11px;
+    color: rgba(245,239,230,0.25);
+  }
+
+  /* ── MAIN ── */
+  .main {
+    margin-left: 220px;
+    flex: 1;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .topbar {
+    background: var(--cream);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky; top: 0; z-index: 50;
+  }
+
+  .topbar-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--earth);
+  }
+
+  .topbar-date {
+    font-size: 12px;
+    color: var(--text-light);
+  }
+
+  .content {
+    padding: 28px 32px;
+    flex: 1;
+  }
+
+  /* ── CARDS ── */
+  .card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 20px 22px;
+    box-shadow: var(--shadow);
+  }
+
+  .card-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  /* ── STAT CARDS ── */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .stat-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 18px 20px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+
+  .stat-card.green::before { background: var(--leaf); }
+  .stat-card.amber::before { background: var(--amber); }
+  .stat-card.blue::before { background: var(--sky); }
+  .stat-card.red::before { background: var(--danger); }
+
+  .stat-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-light);
+    margin-bottom: 8px;
+  }
+
+  .stat-value {
+    font-family: 'Syne', sans-serif;
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--earth);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .stat-sub {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  /* ── TABLES ── */
+  .table-wrap { overflow-x: auto; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  th {
+    text-align: left;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-light);
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+
+  td {
+    padding: 11px 12px;
+    border-bottom: 1px solid rgba(221,208,192,0.5);
+    font-size: 13.5px;
+    vertical-align: middle;
+  }
+
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: var(--mist); }
+
+  /* ── BADGES ── */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .badge-green { background: var(--leaf-pale); color: #2A4E28; }
+  .badge-amber { background: var(--amber-pale); color: #7A4810; }
+  .badge-red { background: var(--danger-pale); color: #6B1E1D; }
+  .badge-blue { background: var(--sky-pale); color: #2A5070; }
+  .badge-gray { background: var(--mist); color: var(--text-muted); }
+
+  /* ── BUTTONS ── */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    transition: all 0.15s;
+    border: none;
+    text-decoration: none;
+  }
+
+  .btn-primary { background: var(--leaf); color: white; }
+  .btn-primary:hover { background: #2D5029; }
+  .btn-secondary { background: var(--mist); color: var(--text-main); border: 1px solid var(--border); }
+  .btn-secondary:hover { background: var(--sand); }
+  .btn-danger { background: var(--danger-pale); color: var(--danger); }
+  .btn-danger:hover { background: #F0C0BF; }
+  .btn-sm { padding: 5px 10px; font-size: 12px; }
+  .btn-icon { padding: 6px 8px; }
+
+  /* ── FORMS ── */
+  .form-grid { display: grid; gap: 14px; }
+  .form-grid-2 { grid-template-columns: 1fr 1fr; }
+  .form-grid-3 { grid-template-columns: 1fr 1fr 1fr; }
+
+  .field { display: flex; flex-direction: column; gap: 5px; }
+
+  label {
+    font-size: 11.5px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--text-muted);
+  }
+
+  input, select, textarea {
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 13.5px;
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--text-main);
+    transition: border-color 0.15s, box-shadow 0.15s;
+    outline: none;
+    width: 100%;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--leaf);
+    box-shadow: 0 0 0 3px rgba(61,107,58,0.12);
+    background: white;
+  }
+
+  textarea { resize: vertical; min-height: 80px; }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(28,18,8,0.45);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: white;
+    border-radius: var(--radius-lg);
+    padding: 28px;
+    width: 560px;
+    max-width: 95vw;
+    max-height: 85vh;
+    overflow-y: auto;
+    box-shadow: var(--shadow-lg);
+  }
+
+  .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 22px;
+  }
+
+  .modal-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--earth);
+  }
+
+  .modal-close {
+    width: 30px; height: 30px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: none;
+    cursor: pointer;
+    font-size: 16px;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--text-muted);
+  }
+
+  .modal-close:hover { background: var(--mist); }
+
+  .modal-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+    margin-top: 22px;
+    padding-top: 18px;
+    border-top: 1px solid var(--border);
+  }
+
+  /* ── ALERT ── */
+  .alert-banner {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    margin-bottom: 16px;
+  }
+
+  .alert-warning { background: var(--amber-pale); color: #7A4810; border: 1px solid #E8C070; }
+  .alert-danger { background: var(--danger-pale); color: var(--danger); border: 1px solid #E8B0AF; }
+
+  /* ── LAYOUT HELPERS ── */
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 18px;
+  }
+
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--earth);
+  }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+
+  .page { display: none; }
+  .page.active { display: block; }
+
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--text-light);
+    font-size: 13px;
+  }
+
+  .tag-receita { color: var(--leaf); font-weight: 600; }
+  .tag-despesa { color: var(--danger); font-weight: 600; }
+
+  .num-pos { color: var(--leaf); font-weight: 600; }
+  .num-neg { color: var(--danger); font-weight: 600; }
+
+  .chip-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+  .chip {
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+    border: 1px solid var(--border);
+    background: white;
+    cursor: pointer;
+    transition: all 0.12s;
+    color: var(--text-muted);
+  }
+  .chip.active { background: var(--earth); color: white; border-color: var(--earth); }
+  .chip:hover:not(.active) { background: var(--mist); }
+
+  .progress-bar {
+    height: 6px;
+    background: var(--mist);
+    border-radius: 3px;
+    overflow: hidden;
+    margin-top: 6px;
+  }
+  .progress-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 0.4s;
+  }
+
+  /* Chart container */
+  .chart-wrap { height: 220px; position: relative; }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--sand); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon">🌱</div>
+    <h1>FrutiSys</h1>
+    <p>Gestão integrada</p>
+  </div>
+  <nav class="sidebar-nav">
+    <span class="nav-section-label">Principal</span>
+    <button class="nav-item active" onclick="navigate('dashboard')">
+      <span class="nav-dot"></span> Dashboard
+    </button>
+    <span class="nav-section-label">Módulos</span>
+    <button class="nav-item" onclick="navigate('financeiro')">
+      <span class="nav-dot"></span> Financeiro
+    </button>
+    <button class="nav-item" onclick="navigate('estoque')">
+      <span class="nav-dot"></span> Estoque
+    </button>
+    <button class="nav-item" onclick="navigate('rh')">
+      <span class="nav-dot"></span> Recursos Humanos
+    </button>
+    <button class="nav-item" onclick="navigate('producao')">
+      <span class="nav-dot"></span> Produção Agrícola
+    </button>
+  </nav>
+  <div class="sidebar-footer">v1.0 · Local</div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+  <div class="topbar">
+    <span class="topbar-title" id="topbar-title">Dashboard</span>
+    <span class="topbar-date" id="topbar-date"></span>
+  </div>
+  <div class="content">
+
+    <!-- DASHBOARD -->
+    <div id="page-dashboard" class="page active">
+      <div class="stats-grid" id="stats-grid">
+        <div class="stat-card green">
+          <div class="stat-label">Saldo do Mês</div>
+          <div class="stat-value" id="st-saldo">—</div>
+          <div class="stat-sub" id="st-saldo-sub">Receitas − Despesas</div>
+        </div>
+        <div class="stat-card amber">
+          <div class="stat-label">Alertas Estoque</div>
+          <div class="stat-value" id="st-alertas">—</div>
+          <div class="stat-sub">Itens abaixo do mínimo</div>
+        </div>
+        <div class="stat-card blue">
+          <div class="stat-label">Funcionários</div>
+          <div class="stat-value" id="st-func">—</div>
+          <div class="stat-sub">Ativos</div>
+        </div>
+        <div class="stat-card green">
+          <div class="stat-label">Safras Ativas</div>
+          <div class="stat-value" id="st-safras">—</div>
+          <div class="stat-sub" id="st-safras-sub">Em andamento</div>
+        </div>
+      </div>
+      <div class="two-col">
+        <div class="card">
+          <div class="card-title">Fluxo de Caixa <span id="chart-ano"></span></div>
+          <div class="chart-wrap"><canvas id="chartFluxo"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Últimos Lançamentos</div>
+          <div id="ultimos-lancamentos"><div class="empty-state">Carregando...</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FINANCEIRO -->
+    <div id="page-financeiro" class="page">
+      <div id="fin-alertas"></div>
+      <div class="chip-row">
+        <span class="chip active" onclick="finFiltrar('todos', this)">Todos</span>
+        <span class="chip" onclick="finFiltrar('receita', this)">Receitas</span>
+        <span class="chip" onclick="finFiltrar('despesa', this)">Despesas</span>
+      </div>
+      <div class="section-header">
+        <span class="section-title">Lançamentos</span>
+        <button class="btn btn-primary" onclick="abrirModal('modal-lancamento')">+ Novo lançamento</button>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead><tr>
+              <th>Data</th><th>Descrição</th><th>Categoria</th><th>Tipo</th><th>Valor</th><th></th>
+            </tr></thead>
+            <tbody id="tabela-lancamentos"><tr><td colspan="6" class="empty-state">Carregando...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ESTOQUE -->
+    <div id="page-estoque" class="page">
+      <div id="est-alertas"></div>
+      <div class="section-header">
+        <span class="section-title">Itens em Estoque</span>
+        <div style="display:flex;gap:10px;">
+          <button class="btn btn-secondary" onclick="abrirModal('modal-movimentacao')">↕ Movimentação</button>
+          <button class="btn btn-primary" onclick="abrirModal('modal-item')">+ Novo item</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead><tr>
+              <th>Item</th><th>Categoria</th><th>Qtd. Atual</th><th>Mínimo</th><th>Unidade</th><th>Fornecedor</th><th>Status</th><th></th>
+            </tr></thead>
+            <tbody id="tabela-estoque"><tr><td colspan="8" class="empty-state">Carregando...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- RH -->
+    <div id="page-rh" class="page">
+      <div class="chip-row">
+        <span class="chip active" onclick="rhFiltrar(true, this)">Ativos</span>
+        <span class="chip" onclick="rhFiltrar(false, this)">Inativos</span>
+        <span class="chip" onclick="rhFiltrar(null, this)">Todos</span>
+      </div>
+      <div class="section-header">
+        <span class="section-title">Funcionários</span>
+        <div style="display:flex;gap:10px;">
+          <button class="btn btn-secondary" onclick="abrirModal('modal-ponto')">⏱ Registrar Ponto</button>
+          <button class="btn btn-primary" onclick="abrirModal('modal-funcionario')">+ Novo funcionário</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead><tr>
+              <th>Nome</th><th>Função</th><th>Contrato</th><th>Admissão</th><th>Salário</th><th>Status</th><th></th>
+            </tr></thead>
+            <tbody id="tabela-funcionarios"><tr><td colspan="7" class="empty-state">Carregando...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- PRODUÇÃO -->
+    <div id="page-producao" class="page">
+      <div class="chip-row" id="chips-safra">
+        <span class="chip active" onclick="prodFiltrar('', this)">Todas</span>
+        <span class="chip" onclick="prodFiltrar('planejada', this)">Planejada</span>
+        <span class="chip" onclick="prodFiltrar('em_andamento', this)">Em andamento</span>
+        <span class="chip" onclick="prodFiltrar('colhida', this)">Colhidas</span>
+      </div>
+      <div class="two-col" style="margin-bottom:20px;">
+        <div>
+          <div class="section-header">
+            <span class="section-title">Safras</span>
+            <div style="display:flex;gap:10px;">
+              <button class="btn btn-secondary" onclick="abrirModal('modal-aplicacao')">🌿 Aplicação</button>
+              <button class="btn btn-primary" onclick="abrirModal('modal-safra')">+ Nova safra</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Talhão</th><th>Cultura</th><th>Plantio</th><th>Previsão</th><th>Status</th><th></th></tr></thead>
+                <tbody id="tabela-safras"><tr><td colspan="6" class="empty-state">Carregando...</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="section-header">
+            <span class="section-title">Talhões</span>
+            <button class="btn btn-primary" onclick="abrirModal('modal-talhao')">+ Novo talhão</button>
+          </div>
+          <div class="card">
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Nome</th><th>Área (ha)</th><th>Descrição</th><th></th></tr></thead>
+                <tbody id="tabela-talhoes"><tr><td colspan="4" class="empty-state">Carregando...</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</main>
+
+<!-- ─── MODAIS ─────────────────────────────────────────────── -->
+
+<!-- Modal Lançamento -->
+<div class="modal-overlay" id="modal-lancamento">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Novo Lançamento</span>
+      <button class="modal-close" onclick="fecharModal('modal-lancamento')">✕</button>
+    </div>
+    <div class="form-grid">
+      <div class="form-grid form-grid-2">
+        <div class="field">
+          <label>Tipo</label>
+          <select id="lan-tipo">
+            <option value="receita">Receita</option>
+            <option value="despesa">Despesa</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Data</label>
+          <input type="date" id="lan-data">
+        </div>
+      </div>
+      <div class="field">
+        <label>Descrição</label>
+        <input type="text" id="lan-descricao" placeholder="Ex: Venda de soja">
+      </div>
+      <div class="form-grid form-grid-2">
+        <div class="field">
+          <label>Valor (R$)</label>
+          <input type="number" id="lan-valor" step="0.01" min="0" placeholder="0,00">
+        </div>
+        <div class="field">
+          <label>Categoria</label>
+          <select id="lan-categoria"><option value="">Sem categoria</option></select>
+        </div>
+      </div>
+      <div class="field">
+        <label>Observações</label>
+        <textarea id="lan-obs" placeholder="Opcional..."></textarea>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="fecharModal('modal-lancamento')">Cancelar</button>
+      <button class="btn btn-primary" onclick="salvarLancamento()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Item Estoque -->
+<div class="modal-overlay" id="modal-item">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Novo Item de Estoque</span>
+      <button class="modal-close" onclick="fecharModal('modal-item')">✕</button>
+    </div>
+    <div class="form-grid">
+      <div class="field">
+        <label>Nome</label>
+        <input type="text" id="it-nome" placeholder="Ex: Ureia 45%">
+      </div>
+      <div class="form-grid form-grid-3">
+        <div class="field">
+          <label>Categoria</label>
+          <select id="it-cat">
+            <option value="insumo">Insumo</option>
+            <option value="equipamento">Equipamento</option>
+            <option value="combustivel">Combustível</option>
+            <option value="semente">Semente</option>
+            <option value="outro">Outro</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Unidade</label>
+          <input type="text" id="it-un" placeholder="kg, L, sc, un">
+        </div>
+        <div class="field">
+          <label>Preço unit. (R$)</label>
+          <input type="number" id="it-preco" step="0.01" min="0" placeholder="0,00">
+        </div>
+      </div>
+      <div class="form-grid form-grid-2">
+        <div class="field">
+          <label>Qtd. atual</label>
+          <input type="number" id="it-qtd" step="0.01" min="0" value="0">
+        </div>
+        <div class="field">
+          <label>Qtd. mínima</label>
+          <input type="number" id="it-min" step="0.01" min="0" value="0">
+        </div>
+      </div>
+      <div class="field">
+        <label>Fornecedor</label>
+        <input type="text" id="it-forn" placeholder="Nome do fornecedor">
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="fecharModal('modal-item')">Cancelar</button>
+      <button class="btn btn-primary" onclick="salvarItem()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Movimentação -->
+<div class="modal-overlay" id="modal-movimentacao">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Registrar Movimentação</span>
+      <button class="modal-close" onclick="fecharModal('modal-movimentacao')">✕</button>
+    </div>
+    <div class="form-grid">
+      <div class="field">
+        <label>Item</label>
+        <select id="mov-item"></select>
+      </div>
+      <div class="form-grid form-grid-3">
+        <div class="field">
+          <label>Tipo</label>
+          <select id="mov-tipo">
+            <option value="entrada">Entrada</option>
+            <option value="saida">Saída</option>
+            <option value="ajuste">Ajuste</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Quantidade</label>
+          <input type="number" id="mov-qtd" step="0.01" min="0" placeholder="0">
+        </div>
+        <div class="field">
+          <label>Data</label>
+          <input type="date" id="mov-data">
+        </div>
+      </div>
+      <div class="field">
+        <label>Motivo</label>
+        <input type="text" id="mov-motivo" placeholder="Ex: Compra NF 1234">
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="fecharModal('modal-movimentacao')">Cancelar</button>
+      <button class="btn btn-primary" onclick="salvarMovimentacao()">Registrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Funcionário -->
+<div class="modal-overlay" id="modal-funcionario">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Novo Funcionário</span>
+      <button class="modal-close" onclick="fecharModal('modal-funcionario')">✕</button>
+    </div>
+    <div class="form-grid">
+      <div class="form-grid form-grid-2">
+        <div class="field">
+          <label>Nome completo</label>
+          <input type="text" id="fn-nome" placeholder="Nome">
+        </div>
+        <div class="field">
+          <label>CPF</label>
+          <input type="text" id="fn-cpf" placeholder="000.000.000-00">
+        </div>
+      </div>
+      <div class="form-grid form-grid-2">
+        <div class="field">
+          <label>Função</label>
+          <input type="text" id="fn-funcao" placeholder="Ex: Tratorista">
+        </div>
+        <div class="field">
+          <label>Tipo de contrato</label>
+          <select id="fn-contrato">
+            <option value="clt">CLT</option>
+            <option value="temporario">Temporário</option>
+            <option value="diarista">Diarista</option>
+            <option value="autonomo">Autônomo</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-grid form-grid-2">
+        <div class="field">
+          <label>Salário base (R$)</label>
+          <input type="number" id="fn-salario" step="0.01" min="0" placeholder="0,00">
+        </div>
+        <div class="field">
+          <label>Data de admissão</label>
+          <input type="date" id="fn-admissao">
+        </div>
+      </div>
+      <div class="field">
+        <label>Telefone</label>
+        <input type="text" id="fn-tel" placeholder="(00) 00000-0000">
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="fecharModal('modal-funcionario')">Cancelar</button>
+      <button class="btn btn-primary" onclick="salvarFuncionario()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Ponto -->
+<div class="modal-overlay" id="modal-ponto">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Registrar Ponto</span>
+      <button class="modal-close" onclick="fecharModal('modal-ponto')">✕</button>
+    </div>
+    <div class="form-grid">
+      <div class="field">
+        <label>Funcionário</label>
+        <select id="pt-func"></select>
+      </div>
+      <div class="form-grid form-grid-3">
+        <div class="field">
+          <label>Data</label>
+          <input type="date" id="pt-data">
+        </div>
+        <div class="field">
+          <label>Horas trabalhadas</label>
+          <input type="number" id="pt-horas" step="0.5" min="0" placeholder="8">
+        </div>
+        <div class="field">
+          <label>Horas extras</label>
+          <input type="number" id="pt-extras" step="0.5" min="0" value="0">
+        </div>
+      </div>
+      <div class="field">
+        <label>Observações</label>
+        <input type="text" id="pt-obs" placeholder="Opcional">
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="fecharModal('modal-ponto')">Cancelar</button>
+      <button class="btn btn-primary" onclick="salvarPonto()">Registrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Talhão -->
+<div class="modal-overlay" id="modal-talhao">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Novo Talhão</span>
+      <button class="modal-close" onclick="fecharModal('modal-talhao')">✕</button>
+    </div>
+    <div class="form-grid">
+      <div class="form-grid form-grid-2">
+        <div class="field">
+          <label>Nome</label>
+          <input type="text" id="tl-nome" placeholder="Ex: Talhão A">
+        </div>
+        <div class="field">
+          <label>Área (hectares)</label>
+          <input type="number" id="tl-area" step="0.01" min="0" placeholder="0,00">
+        </div>
+      </div>
+      <div class="field">
+        <label>Descrição</label>
+        <textarea id="tl-desc" placeholder="Opcional..."></textarea>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="fecharModal('modal-talhao')">Cancelar</button>
+      <button class="btn btn-primary" onclick="salvarTalhao()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Safra -->
+<div class="modal-overlay" id="modal-safra">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Nova Safra</span>
+      <button class="modal-close" onclick="fecharModal('modal-safra')">✕</button>
+    </div>
+    <div class="form-grid">
+      <div class="form-grid form-grid-2">
+        <div class="field">
+          <label>Talhão</label>
+          <select id="sf-talhao"></select>
+        </div>
+        <div class="field">
+          <label>Cultura</label>
+          <input type="text" id="sf-cultura" placeholder="Ex: Soja, Milho, Sorgo">
+        </div>
+      </div>
+      <div class="form-grid form-grid-2">
+        <div class="field">
+          <label>Data de plantio</label>
+          <input type="date" id="sf-plantio">
+        </div>
+        <div class="field">
+          <label>Colheita prevista</label>
+          <input type="date" id="sf-colheita-prev">
+        </div>
+      </div>
+      <div class="form-grid form-grid-2">
+        <div class="field">
+          <label>Status</label>
+          <select id="sf-status">
+            <option value="planejada">Planejada</option>
+            <option value="em_andamento">Em andamento</option>
+            <option value="colhida">Colhida</option>
+            <option value="cancelada">Cancelada</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Produção (kg) — se colhida</label>
+          <input type="number" id="sf-prod" step="1" min="0" placeholder="Opcional">
+        </div>
+      </div>
+      <div class="field">
+        <label>Observações</label>
+        <textarea id="sf-obs" placeholder="Opcional..."></textarea>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="fecharModal('modal-safra')">Cancelar</button>
+      <button class="btn btn-primary" onclick="salvarSafra()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Aplicação de Campo -->
+<div class="modal-overlay" id="modal-aplicacao">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Registrar Aplicação de Campo</span>
+      <button class="modal-close" onclick="fecharModal('modal-aplicacao')">✕</button>
+    </div>
+    <div class="form-grid">
+      <div class="form-grid form-grid-2">
+        <div class="field">
+          <label>Safra</label>
+          <select id="ap-safra"></select>
+        </div>
+        <div class="field">
+          <label>Tipo de operação</label>
+          <input type="text" id="ap-tipo" placeholder="Ex: Adubação, Pulverização">
+        </div>
+      </div>
+      <div class="form-grid form-grid-2">
+        <div class="field">
+          <label>Data</label>
+          <input type="date" id="ap-data">
+        </div>
+        <div class="field">
+          <label>Responsável</label>
+          <input type="text" id="ap-resp" placeholder="Nome">
+        </div>
+      </div>
+      <div class="form-grid form-grid-2">
+        <div class="field">
+          <label>Insumo utilizado</label>
+          <select id="ap-insumo"><option value="">Nenhum</option></select>
+        </div>
+        <div class="field">
+          <label>Quantidade utilizada</label>
+          <input type="number" id="ap-qtd" step="0.01" min="0" placeholder="0">
+        </div>
+      </div>
+      <div class="field">
+        <label>Observações</label>
+        <textarea id="ap-obs" placeholder="Opcional..."></textarea>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="fecharModal('modal-aplicacao')">Cancelar</button>
+      <button class="btn btn-primary" onclick="salvarAplicacao()">Registrar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const API = '/api';
+const MESES = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+
+// ─── UTILS ──────────────────────────────────────────────────
+const $ = id => document.getElementById(id);
+const fmtBRL = v => 'R$ ' + Number(v).toLocaleString('pt-BR', {minimumFractionDigits:2, maximumFractionDigits:2});
+const fmtDate = s => s ? s.split('-').reverse().join('/') : '—';
+const today = () => new Date().toISOString().split('T')[0];
+
+async function api(method, path, body) {
+  const opts = { method, headers: { 'Content-Type': 'application/json' } };
+  if (body) opts.body = JSON.stringify(body);
+  const r = await fetch(API + path, opts);
+  if (!r.ok) {
+    const err = await r.json().catch(() => ({}));
+    throw new Error(err.detail || 'Erro na requisição');
+  }
+  return r.json();
+}
+
+function abrirModal(id) {
+  $(id).classList.add('open');
+  if (id === 'modal-movimentacao') popularSelectEstoque('mov-item');
+  if (id === 'modal-ponto') popularSelectFuncionarios('pt-func');
+  if (id === 'modal-safra') popularSelectTalhoes('sf-talhao');
+  if (id === 'modal-aplicacao') {
+    popularSelectSafras('ap-safra');
+    popularSelectEstoque('ap-insumo', true);
+  }
+  if (id === 'modal-lancamento') popularSelectCategorias();
+}
+
+function fecharModal(id) { $(id).classList.remove('open'); }
+
+document.querySelectorAll('.modal-overlay').forEach(o => {
+  o.addEventListener('click', e => { if (e.target === o) o.classList.remove('open'); });
+});
+
+// ─── NAVEGAÇÃO ───────────────────────────────────────────────
+let paginaAtual = 'dashboard';
+const titulos = {
+  dashboard: 'Dashboard',
+  financeiro: 'Financeiro',
+  estoque: 'Estoque',
+  rh: 'Recursos Humanos',
+  producao: 'Produção Agrícola',
+};
+
+function navigate(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  $('page-' + page).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => {
+    if (n.textContent.trim().toLowerCase().includes(page === 'producao' ? 'produção' : page === 'rh' ? 'recursos' : page)) {
+      n.classList.add('active');
+    }
+  });
+  $('topbar-title').textContent = titulos[page] || page;
+  paginaAtual = page;
+  carregarPagina(page);
+}
+
+function carregarPagina(page) {
+  if (page === 'dashboard') carregarDashboard();
+  else if (page === 'financeiro') carregarLancamentos();
+  else if (page === 'estoque') carregarEstoque();
+  else if (page === 'rh') carregarFuncionarios(true);
+  else if (page === 'producao') { carregarSafras(); carregarTalhoes(); }
+}
+
+// ─── DASHBOARD ──────────────────────────────────────────────
+let chartFluxo = null;
+
+async function carregarDashboard() {
+  const d = await api('GET', '/dashboard/resumo');
+  const saldo = d.financeiro.saldo_mes;
+  $('st-saldo').textContent = fmtBRL(saldo);
+  $('st-saldo').className = 'stat-value ' + (saldo >= 0 ? 'num-pos' : 'num-neg');
+  $('st-saldo-sub').textContent = `Rec: ${fmtBRL(d.financeiro.receitas_mes)} · Desp: ${fmtBRL(d.financeiro.despesas_mes)}`;
+  $('st-alertas').textContent = d.estoque.itens_abaixo_minimo;
+  $('st-func').textContent = d.rh.funcionarios_ativos;
+  $('st-safras').textContent = d.producao.safras_ativas;
+  $('st-safras-sub').textContent = `${d.producao.safras_planejadas} planejada(s)`;
+
+  // Últimos lançamentos
+  const ul = $('ultimos-lancamentos');
+  if (!d.ultimos_lancamentos.length) {
+    ul.innerHTML = '<div class="empty-state">Nenhum lançamento ainda.</div>';
+  } else {
+    ul.innerHTML = d.ultimos_lancamentos.map(l => `
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border)">
+        <div>
+          <div style="font-size:13px;font-weight:500">${l.descricao}</div>
+          <div style="font-size:11px;color:var(--text-light)">${fmtDate(l.data)}</div>
+        </div>
+        <span class="${l.tipo === 'receita' ? 'tag-receita' : 'tag-despesa'}">${l.tipo === 'receita' ? '+' : '-'}${fmtBRL(l.valor)}</span>
+      </div>`).join('');
+  }
+
+  // Gráfico fluxo
+  const ano = new Date().getFullYear();
+  $('chart-ano').textContent = ano;
+  const fc = await api('GET', `/dashboard/fluxo-caixa?ano=${ano}`);
+  const ctx = $('chartFluxo').getContext('2d');
+  if (chartFluxo) chartFluxo.destroy();
+  chartFluxo = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: MESES,
+      datasets: [
+        {
+          label: 'Receitas',
+          data: fc.map(m => m.receitas),
+          backgroundColor: 'rgba(61,107,58,0.7)',
+          borderRadius: 4,
+        },
+        {
+          label: 'Despesas',
+          data: fc.map(m => m.despesas),
+          backgroundColor: 'rgba(168,50,48,0.65)',
+          borderRadius: 4,
+        }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { position: 'bottom', labels: { font: { size: 11 }, boxWidth: 12 } } },
+      scales: {
+        y: { ticks: { font: { size: 10 }, callback: v => 'R$' + (v/1000).toFixed(0) + 'k' }, grid: { color: '#EEE8DE' } },
+        x: { ticks: { font: { size: 10 } }, grid: { display: false } }
+      }
+    }
+  });
+}
+
+// ─── FINANCEIRO ─────────────────────────────────────────────
+let _lancamentosCache = [];
+let _finFiltro = 'todos';
+
+async function carregarLancamentos() {
+  _lancamentosCache = await api('GET', '/financeiro/lancamentos');
+  renderLancamentos();
+}
+
+function renderLancamentos() {
+  const tbody = $('tabela-lancamentos');
+  let lista = _lancamentosCache;
+  if (_finFiltro !== 'todos') lista = lista.filter(l => l.tipo === _finFiltro);
+  if (!lista.length) {
+    tbody.innerHTML = '<tr><td colspan="6"><div class="empty-state">Nenhum lançamento encontrado.</div></td></tr>';
+    return;
+  }
+  tbody.innerHTML = lista.map(l => `
+    <tr>
+      <td>${fmtDate(l.data)}</td>
+      <td>${l.descricao}</td>
+      <td>${l.categoria?.nome || '—'}</td>
+      <td><span class="badge ${l.tipo === 'receita' ? 'badge-green' : 'badge-red'}">${l.tipo}</span></td>
+      <td class="${l.tipo === 'receita' ? 'tag-receita' : 'tag-despesa'}">${fmtBRL(l.valor)}</td>
+      <td><button class="btn btn-danger btn-sm btn-icon" onclick="deletar('/financeiro/lancamentos/${l.id}', carregarLancamentos)">✕</button></td>
+    </tr>`).join('');
+}
+
+function finFiltrar(tipo, el) {
+  _finFiltro = tipo;
+  document.querySelectorAll('#page-financeiro .chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  renderLancamentos();
+}
+
+async function popularSelectCategorias() {
+  const cats = await api('GET', '/financeiro/categorias');
+  const sel = $('lan-categoria');
+  sel.innerHTML = '<option value="">Sem categoria</option>' +
+    cats.map(c => `<option value="${c.id}">${c.nome} (${c.tipo})</option>`).join('');
+}
+
+async function salvarLancamento() {
+  try {
+    await api('POST', '/financeiro/lancamentos', {
+      descricao: $('lan-descricao').value,
+      valor: parseFloat($('lan-valor').value),
+      tipo: $('lan-tipo').value,
+      data: $('lan-data').value,
+      categoria_id: $('lan-categoria').value ? parseInt($('lan-categoria').value) : null,
+      observacoes: $('lan-obs').value || null,
+    });
+    fecharModal('modal-lancamento');
+    carregarLancamentos();
+    if (paginaAtual === 'dashboard') carregarDashboard();
+  } catch(e) { alert(e.message); }
+}
+
+// ─── ESTOQUE ────────────────────────────────────────────────
+async function carregarEstoque() {
+  const itens = await api('GET', '/estoque/itens');
+  const tbody = $('tabela-estoque');
+  if (!itens.length) {
+    tbody.innerHTML = '<tr><td colspan="8"><div class="empty-state">Nenhum item cadastrado.</div></td></tr>';
+    return;
+  }
+  const alertas = itens.filter(i => i.quantidade_minima > 0 && i.quantidade_atual <= i.quantidade_minima);
+  const alertasDiv = $('est-alertas');
+  alertasDiv.innerHTML = alertas.length
+    ? `<div class="alert-banner alert-warning">⚠️ ${alertas.length} item(ns) abaixo do estoque mínimo: ${alertas.map(a => a.nome).join(', ')}</div>`
+    : '';
+  tbody.innerHTML = itens.map(i => {
+    const pct = i.quantidade_minima > 0 ? Math.min(100, (i.quantidade_atual / i.quantidade_minima) * 100) : 100;
+    const baixo = i.quantidade_minima > 0 && i.quantidade_atual <= i.quantidade_minima;
+    return `<tr>
+      <td><strong>${i.nome}</strong></td>
+      <td><span class="badge badge-gray">${i.categoria}</span></td>
+      <td>${i.quantidade_atual} ${i.unidade}
+        <div class="progress-bar"><div class="progress-fill" style="width:${pct}%;background:${baixo ? 'var(--danger)' : 'var(--leaf)'}"></div></div>
+      </td>
+      <td>${i.quantidade_minima} ${i.unidade}</td>
+      <td>${i.unidade}</td>
+      <td>${i.fornecedor || '—'}</td>
+      <td>${baixo ? '<span class="badge badge-red">Repor</span>' : '<span class="badge badge-green">OK</span>'}</td>
+      <td><button class="btn btn-danger btn-sm btn-icon" onclick="deletar('/estoque/itens/${i.id}', carregarEstoque)">✕</button></td>
+    </tr>`;
+  }).join('');
+}
+
+async function popularSelectEstoque(selId, comVazio = false) {
+  const itens = await api('GET', '/estoque/itens');
+  const sel = $(selId);
+  sel.innerHTML = (comVazio ? '<option value="">Nenhum</option>' : '') +
+    itens.map(i => `<option value="${i.id}">${i.nome} (${i.quantidade_atual} ${i.unidade})</option>`).join('');
+}
+
+async function salvarItem() {
+  try {
+    await api('POST', '/estoque/itens', {
+      nome: $('it-nome').value,
+      categoria: $('it-cat').value,
+      unidade: $('it-un').value,
+      quantidade_atual: parseFloat($('it-qtd').value) || 0,
+      quantidade_minima: parseFloat($('it-min').value) || 0,
+      preco_unitario: parseFloat($('it-preco').value) || 0,
+      fornecedor: $('it-forn').value || null,
+    });
+    fecharModal('modal-item');
+    carregarEstoque();
+  } catch(e) { alert(e.message); }
+}
+
+async function salvarMovimentacao() {
+  try {
+    await api('POST', '/estoque/movimentacoes', {
+      item_id: parseInt($('mov-item').value),
+      tipo: $('mov-tipo').value,
+      quantidade: parseFloat($('mov-qtd').value),
+      data: $('mov-data').value,
+      motivo: $('mov-motivo').value || null,
+    });
+    fecharModal('modal-movimentacao');
+    carregarEstoque();
+  } catch(e) { alert(e.message); }
+}
+
+// ─── RH ────────────────────────────────────────────────────
+let _rhFiltroAtivo = true;
+
+async function carregarFuncionarios(ativo) {
+  _rhFiltroAtivo = ativo;
+  const param = ativo === null ? '' : `?ativo=${ativo}`;
+  const lista = await api('GET', '/rh/funcionarios' + param);
+  const tbody = $('tabela-funcionarios');
+  if (!lista.length) {
+    tbody.innerHTML = '<tr><td colspan="7"><div class="empty-state">Nenhum funcionário encontrado.</div></td></tr>';
+    return;
+  }
+  tbody.innerHTML = lista.map(f => `
+    <tr>
+      <td><strong>${f.nome}</strong>${f.telefone ? `<div style="font-size:11px;color:var(--text-light)">${f.telefone}</div>` : ''}</td>
+      <td>${f.funcao}</td>
+      <td><span class="badge badge-gray">${f.tipo_contrato}</span></td>
+      <td>${fmtDate(f.data_admissao)}</td>
+      <td>${fmtBRL(f.salario_base)}</td>
+      <td>${f.ativo ? '<span class="badge badge-green">Ativo</span>' : '<span class="badge badge-red">Inativo</span>'}</td>
+      <td><button class="btn btn-danger btn-sm btn-icon" onclick="deletar('/rh/funcionarios/${f.id}', () => carregarFuncionarios(${_rhFiltroAtivo}))">✕</button></td>
+    </tr>`).join('');
+}
+
+function rhFiltrar(ativo, el) {
+  document.querySelectorAll('#page-rh .chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  carregarFuncionarios(ativo);
+}
+
+async function popularSelectFuncionarios(selId) {
+  const lista = await api('GET', '/rh/funcionarios?ativo=true');
+  $(selId).innerHTML = lista.map(f => `<option value="${f.id}">${f.nome}</option>`).join('');
+}
+
+async function salvarFuncionario() {
+  try {
+    await api('POST', '/rh/funcionarios', {
+      nome: $('fn-nome').value,
+      cpf: $('fn-cpf').value || null,
+      funcao: $('fn-funcao').value,
+      tipo_contrato: $('fn-contrato').value,
+      salario_base: parseFloat($('fn-salario').value) || 0,
+      data_admissao: $('fn-admissao').value,
+      ativo: true,
+      telefone: $('fn-tel').value || null,
+    });
+    fecharModal('modal-funcionario');
+    carregarFuncionarios(_rhFiltroAtivo);
+  } catch(e) { alert(e.message); }
+}
+
+async function salvarPonto() {
+  try {
+    await api('POST', '/rh/ponto', {
+      funcionario_id: parseInt($('pt-func').value),
+      data: $('pt-data').value,
+      horas_trabalhadas: parseFloat($('pt-horas').value),
+      hora_extra: parseFloat($('pt-extras').value) || 0,
+      observacoes: $('pt-obs').value || null,
+    });
+    fecharModal('modal-ponto');
+  } catch(e) { alert(e.message); }
+}
+
+// ─── PRODUÇÃO ────────────────────────────────────────────────
+let _prodFiltro = '';
+
+async function carregarSafras() {
+  const param = _prodFiltro ? `?status=${_prodFiltro}` : '';
+  const lista = await api('GET', '/producao/safras' + param);
+  const tbody = $('tabela-safras');
+  if (!lista.length) {
+    tbody.innerHTML = '<tr><td colspan="6"><div class="empty-state">Nenhuma safra encontrada.</div></td></tr>';
+    return;
+  }
+  const cores = { planejada: 'badge-blue', em_andamento: 'badge-amber', colhida: 'badge-green', cancelada: 'badge-red' };
+  tbody.innerHTML = lista.map(s => `
+    <tr>
+      <td>${s.talhao?.nome || '—'}</td>
+      <td><strong>${s.cultura}</strong></td>
+      <td>${fmtDate(s.data_plantio)}</td>
+      <td>${fmtDate(s.data_colheita_prevista)}</td>
+      <td><span class="badge ${cores[s.status] || 'badge-gray'}">${s.status.replace('_', ' ')}</span></td>
+      <td><button class="btn btn-danger btn-sm btn-icon" onclick="deletar('/producao/safras/${s.id}', carregarSafras)">✕</button></td>
+    </tr>`).join('');
+}
+
+async function carregarTalhoes() {
+  const lista = await api('GET', '/producao/talhoes');
+  const tbody = $('tabela-talhoes');
+  if (!lista.length) {
+    tbody.innerHTML = '<tr><td colspan="4"><div class="empty-state">Nenhum talhão cadastrado.</div></td></tr>';
+    return;
+  }
+  tbody.innerHTML = lista.map(t => `
+    <tr>
+      <td><strong>${t.nome}</strong></td>
+      <td>${t.area_hectares} ha</td>
+      <td>${t.descricao || '—'}</td>
+      <td><button class="btn btn-danger btn-sm btn-icon" onclick="deletar('/producao/talhoes/${t.id}', carregarTalhoes)">✕</button></td>
+    </tr>`).join('');
+}
+
+function prodFiltrar(status, el) {
+  _prodFiltro = status;
+  document.querySelectorAll('#chips-safra .chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  carregarSafras();
+}
+
+async function popularSelectTalhoes(selId) {
+  const lista = await api('GET', '/producao/talhoes');
+  $(selId).innerHTML = lista.map(t => `<option value="${t.id}">${t.nome} (${t.area_hectares} ha)</option>`).join('');
+}
+
+async function popularSelectSafras(selId) {
+  const lista = await api('GET', '/producao/safras');
+  $(selId).innerHTML = lista.map(s => `<option value="${s.id}">${s.cultura} - ${s.talhao?.nome || s.talhao_id}</option>`).join('');
+}
+
+async function salvarTalhao() {
+  try {
+    await api('POST', '/producao/talhoes', {
+      nome: $('tl-nome').value,
+      area_hectares: parseFloat($('tl-area').value),
+      descricao: $('tl-desc').value || null,
+    });
+    fecharModal('modal-talhao');
+    carregarTalhoes();
+  } catch(e) { alert(e.message); }
+}
+
+async function salvarSafra() {
+  try {
+    await api('POST', '/producao/safras', {
+      talhao_id: parseInt($('sf-talhao').value),
+      cultura: $('sf-cultura').value,
+      data_plantio: $('sf-plantio').value || null,
+      data_colheita_prevista: $('sf-colheita-prev').value || null,
+      status: $('sf-status').value,
+      producao_kg: $('sf-prod').value ? parseFloat($('sf-prod').value) : null,
+      observacoes: $('sf-obs').value || null,
+    });
+    fecharModal('modal-safra');
+    carregarSafras();
+  } catch(e) { alert(e.message); }
+}
+
+async function salvarAplicacao() {
+  try {
+    await api('POST', '/producao/aplicacoes', {
+      safra_id: parseInt($('ap-safra').value),
+      tipo_operacao: $('ap-tipo').value,
+      data: $('ap-data').value,
+      responsavel: $('ap-resp').value || null,
+      item_estoque_id: $('ap-insumo').value ? parseInt($('ap-insumo').value) : null,
+      quantidade_utilizada: $('ap-qtd').value ? parseFloat($('ap-qtd').value) : null,
+      observacoes: $('ap-obs').value || null,
+    });
+    fecharModal('modal-aplicacao');
+  } catch(e) { alert(e.message); }
+}
+
+// ─── DELETE GENÉRICO ─────────────────────────────────────────
+async function deletar(path, callback) {
+  if (!confirm('Confirmar exclusão?')) return;
+  try {
+    await api('DELETE', path);
+    callback();
+  } catch(e) { alert(e.message); }
+}
+
+// ─── INIT ────────────────────────────────────────────────────
+const diasSemana = ['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+const agora = new Date();
+$('topbar-date').textContent = `${diasSemana[agora.getDay()]}, ${agora.toLocaleDateString('pt-BR', {day:'2-digit', month:'long', year:'numeric'})}`;
+
+// Default dates
+document.querySelectorAll('input[type="date"]').forEach(i => i.value = today());
+
+carregarDashboard();
+</script>
+</body>
+</html>
